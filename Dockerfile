@@ -1,4 +1,6 @@
-FROM python:3.11-slim
+# Debian 12 (bookworm): the newer glibc in Debian 13 refuses ctranslate2 4.5's
+# executable-stack library ("cannot enable executable stack").
+FROM python:3.11-slim-bookworm
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
