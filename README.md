@@ -4,6 +4,8 @@
 
 Theme: **Healthcare access**. Round 2 prototype for Scaler × Wispr Flow, *India Runs on Voice*.
 
+▶ **Demo video (under 3 min):** https://youtu.be/g6c0Z2Q9Gx8
+
 ## Run it with one command
 
 ```bash
