@@ -1,0 +1,21 @@
+# One command: docker compose up --build   then open http://localhost:3000
+# No .env file and no API keys are needed. The open models download once into the
+# "models" volume on first start (about 3 GB); the app screen shows right away.
+services:
+  meriawaaz:
+    build: .
+    image: meriawaaz:latest
+    ports:
+      - "3000:3000"
+    environment:
+      ASR_MODEL: ${ASR_MODEL:-small.en}
+      MT_MODEL: ${MT_MODEL:-facebook/nllb-200-distilled-600M}
+      VOICE_READER: ${VOICE_READER:-pitch}
+      PRELOAD: ${PRELOAD:-1}
+      CPU_THREADS: ${CPU_THREADS:-0}
+    volumes:
+      - models:/models
+    restart: unless-stopped
+
+volumes:
+  models:

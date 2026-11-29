@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeriAwaaz</title>
+<meta name="description" content="Speak English to your patient. MeriAwaaz says it in Hindi, Marathi or Gujarati, with your gender right.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d7a68'/%3E%3Crect x='25' y='12' width='14' height='26' rx='7' fill='white'/%3E%3Cpath d='M18 32a14 14 0 0 0 28 0M32 46v7' stroke='white' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&family=Hind+Vadodara:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="var(--accent)"/><rect x="25" y="12" width="14" height="26" rx="7" fill="var(--accent-ink)"/><path d="M18 32a14 14 0 0 0 28 0M32 46v7" stroke="var(--accent-ink)" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+    <div>
+      <h1>MeriAwaaz <span lang="hi">मेरी आवाज़</span></h1>
+      <p>Speak English. Your patient hears you in her language, as you are.</p>
+    </div>
+  </div>
+  <div id="status" class="status" role="status">Starting…</div>
+</header>
+
+<main class="layout">
+  <section class="consult" aria-label="Consultation">
+    <div class="setup card">
+      <div class="field">
+        <span class="label" id="langLabel">Patient's language</span>
+        <div class="chips" id="langChips" role="group" aria-labelledby="langLabel">
+          <button class="chip" data-lang="hi" aria-pressed="true" lang="hi">हिंदी</button>
+          <button class="chip" data-lang="mr" aria-pressed="false" lang="mr">मराठी</button>
+          <button class="chip" data-lang="gu" aria-pressed="false" lang="gu">ગુજરાતી</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="label" id="patientLabel">Patient is</span>
+        <div class="chips" id="patientChips" role="group" aria-labelledby="patientLabel">
+          <button class="chip" data-g="1" aria-pressed="true">Woman</button>
+          <button class="chip" data-g="0" aria-pressed="false">Man</button>
+          <button class="chip" data-g="-1" aria-pressed="false">Not set</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="label" id="speakerLabel">You speak as</span>
+        <div class="chips" id="speakerChips" role="group" aria-labelledby="speakerLabel">
+          <button class="chip" data-g="-1" aria-pressed="true">From my voice</button>
+          <button class="chip" data-g="1" aria-pressed="false">Woman</button>
+          <button class="chip" data-g="0" aria-pressed="false">Man</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mic-zone">
+      <button id="mic" class="mic" aria-label="Tap and speak">
+        <span class="ring" aria-hidden="true"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg>
+      </button>
+      <p id="micHint">Tap and speak in English</p>
+      <p class="hint-sub">Space bar works too. Audio is processed in memory and never stored.</p>
+    </div>
+
+    <form id="typeForm" class="type-row" autocomplete="off">
+      <input id="typeInput" maxlength="400" placeholder="No mic? Type what you want to say" aria-label="Sentence to translate">
+      <button class="btn primary" type="submit">Translate</button>
+    </form>
+    <div class="samples" id="samples"><span>Try:</span></div>
+
+    <div id="turns" class="turns" aria-live="polite"></div>
+  </section>
+
+  <aside class="slip card" aria-label="Advice slip">
+    <header><h2>Advice slip</h2><span class="slip-lang" id="slipLang">Hindi</span></header>
+    <p class="slip-meta" id="slipMeta"></p>
+    <ol id="slipList"></ol>
+    <p class="empty" id="slipEmpty">Every line you say lands here in the patient's own script, ready to print or send. No typing.</p>
+    <div class="slip-actions">
+      <button class="btn" id="printSlip" type="button">Print</button>
+      <button class="btn" id="shareSlip" type="button">Send on WhatsApp</button>
+      <button class="btn quiet" id="copySlip" type="button">Copy</button>
+      <button class="btn quiet" id="clearSlip" type="button">Clear</button>
+    </div>
+  </aside>
+</main>
+
+<section class="how" aria-label="How it works">
+  <strong>What happens when you speak</strong>
+  <ol>
+    <li><b>Hears the words.</b> Whisper turns your English into text, on this machine.</li>
+    <li><b>Reads your voice.</b> The same recording gives your grammatical gender, or "not sure".</li>
+    <li><b>Translates.</b> An open model (NLLB-200) writes Hindi, Marathi or Gujarati. Any model fits here.</li>
+    <li><b>Fixes each verb.</b> HGAST decides whose gender each verb follows and repairs only those words.</li>
+  </ol>
+</section>
+
+<dialog id="askDialog">
+  <h3>Are you speaking as a woman or a man?</h3>
+  <p id="askWhy">Your voice was not clear enough to be sure, so I am asking instead of guessing. I will remember your answer.</p>
+  <div class="ask">
+    <button class="btn primary" value="1" type="button">Woman</button>
+    <button class="btn primary" value="0" type="button">Man</button>
+  </div>
+</dialog>
+<div id="toast" class="toast" role="alert"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# Runtime for MeriAwaaz. torch (CPU build) is installed first, see Dockerfile.
+transformers==4.46.3
+accelerate==1.2.1
+sentencepiece==0.2.0
+huggingface_hub==0.26.5
+faster-whisper==1.1.0
+ctranslate2==4.5.0
+onnxruntime==1.20.1
+av==13.1.0
+spacy==3.8.2
+en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+gender-guesser==0.4.0
+numpy==1.26.4
+fastapi==0.115.6
+uvicorn==0.32.1
+python-multipart==0.0.20

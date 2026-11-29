@@ -1,0 +1,39 @@
+# Proves the judges' path: docker compose up, the page on port 3000, then a real translation.
+name: docker-compose-check
+on: [push, workflow_dispatch]
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start with one command (no .env, no keys)
+        run: docker compose up -d --build
+      - name: Main screen is served on port 3000
+        run: |
+          for i in $(seq 1 60); do curl -fs http://localhost:3000/ -o page.html && break; sleep 2; done
+          grep -q "MeriAwaaz" page.html
+      - name: Models download and load
+        run: |
+          for i in $(seq 1 180); do
+            curl -fs http://localhost:3000/api/health | tee health.json | grep -q '"ready":true' && exit 0
+            grep -q '"state":"error"' health.json && exit 1
+            sleep 10
+          done
+          exit 1
+      - name: A woman's "I will call you" comes out feminine
+        run: |
+          curl -fs -X POST http://localhost:3000/api/translate -H 'Content-Type: application/json' \
+            -d '{"text":"I will call you on Friday.","lang":"hi","speaker_gender":1,"patient_gender":1}' | tee out.json
+          python3 -c "import json;d=json.load(open('out.json'));print(d['draft'],'->',d['text']);assert 'गा' not in d['text'].split()[-1]"
+      - if: always()
+        run: docker compose logs --tail=200
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --extra-index-url https://download.pytorch.org/whl/cpu torch==2.5.1 && pip install -r requirements-dev.txt
+      - run: pytest -q
