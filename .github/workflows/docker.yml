@@ -16,10 +16,24 @@ jobs:
       - name: Models download and load
         run: |
           for i in $(seq 1 180); do
-            curl -fs http://localhost:3000/api/health | tee health.json | grep -q '"ready":true' && exit 0
-            grep -q '"state":"error"' health.json && exit 1
+            curl -fs http://localhost:3000/api/health -o health.json || true
+            grep -q '"ready":true' health.json 2>/dev/null && exit 0
+            grep -q '"state":"error"' health.json 2>/dev/null && break
             sleep 10
           done
+          # Report why, as annotations on the run page (readable without signing in).
+          docker compose logs --no-color --tail=60 > tail.log 2>&1 || true
+          python3 - <<'PY'
+          import json
+          enc = lambda s: s.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+          try:
+              comps = json.load(open("health.json"))["components"]
+              bad = [f"{k}: {v['state']} {v['detail']}" for k, v in comps.items() if v["state"] != "ready"]
+          except Exception as exc:
+              bad = [f"no health response ({exc})"]
+          print("::error title=Models did not load::" + enc(" | ".join(bad)))
+          print("::error title=Container log tail::" + enc(open("tail.log").read()[-6000:]))
+          PY
           exit 1
       - name: A woman's "I will call you" comes out feminine
         run: |
